@@ -13,6 +13,7 @@ import {
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
+import ApartmentSaleEnquiry from '@/components/storefront/ApartmentSaleEnquiry.vue';
 import StayHighlights from '@/components/storefront/StayHighlights.vue';
 import { show } from '@/routes/properties';
 import type { PropertyCard } from '@/types';
@@ -22,6 +23,9 @@ const props = defineProps<{
 }>();
 
 const featured = computed(() => props.properties[0] ?? null);
+const saleProperty = computed(() =>
+    props.properties.find((property) => property.slug === 'casa-bloom'),
+);
 const heroImage = computed(() => featured.value?.images[0] ?? null);
 const photoBand = computed(() =>
     props.properties.flatMap((property) =>
@@ -150,6 +154,13 @@ const steps = [
                         style="animation-delay: 600ms"
                     >
                         <a
+                            v-if="saleProperty"
+                            href="#apartment-enquiry"
+                            class="rounded-full bg-honey px-6 py-3 text-sm font-medium text-ink transition hover:bg-ivory"
+                        >
+                            Enquire about 2 BHK apartments for sale
+                        </a>
+                        <a
                             href="#homes"
                             class="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pr-2 pl-6 text-sm font-medium text-ink shadow-2xl shadow-black/30 transition hover:bg-white"
                         >
@@ -209,6 +220,12 @@ const steps = [
                 <ArrowDown class="size-5" />
             </a>
         </section>
+
+        <ApartmentSaleEnquiry
+            v-if="saleProperty"
+            :property-name="saleProperty.name"
+            :contact-phone="saleProperty.contactPhone"
+        />
 
         <StayHighlights />
 

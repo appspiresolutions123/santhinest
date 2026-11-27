@@ -1,4 +1,3 @@
- M app/Http/Controllers/PropertyController.php
- M database/seeders/PropertySeeder.php
- M tests/Feature/PropertyControllerTest.php
-?? database/migrations/2026_11_25_170639_update_santhinest_property_details.php
+PHPUnit 13.4.5 by Sebastian Bergmann and contributors.
+
+Cannot open bootstrap script "C:\Users\ADMIN\Herd\santhinest\vendor/autoload.php"

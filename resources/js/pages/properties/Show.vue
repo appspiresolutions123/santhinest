@@ -17,6 +17,7 @@ import {
     Users,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import ApartmentSaleEnquiry from '@/components/storefront/ApartmentSaleEnquiry.vue';
 import PhotoLightbox from '@/components/storefront/PhotoLightbox.vue';
 import StayCalendar from '@/components/storefront/StayCalendar.vue';
 import {
@@ -267,6 +268,12 @@ const stayErrors = computed(() =>
                 </div>
             </div>
         </section>
+
+        <ApartmentSaleEnquiry
+            v-if="property.slug === 'casa-bloom'"
+            :property-name="property.name"
+            :contact-phone="property.contactPhone"
+        />
 
         <!-- Gallery mosaic -->
         <section
