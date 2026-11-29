@@ -21,10 +21,10 @@ class PropertySeeder extends Seeder
     {
         $property = Property::query()->firstOrCreate(['slug' => 'casa-bloom'], [
             'name' => 'santhinest',
-            'tagline' => 'Bright, cute, cheerful and welcoming',
+            'tagline' => 'Bright, cheerful and welcoming',
             'description' => "Welcome to santhinest, a cute, bright and welcoming home designed for a comfortable stay. Enjoy cosy bedrooms, a modern kitchen and a relaxing living space with warm interiors and natural light.\n\nPerfect for couples, small families or friends, this thoughtfully furnished apartment offers a peaceful retreat to unwind after a busy day. Whether you are visiting for a weekend getaway or a longer stay, santhinest is a lovely place to relax and feel at home.",
             'property_type' => 'Entire rental unit',
-            'address' => 'Hafeezpet',
+            'address' => 'Mathrusree Nagar, Miyapur, Hafeezpet',
             'city' => 'Hyderabad',
             'state' => 'Telangana',
             'country' => 'India',
@@ -51,8 +51,8 @@ class PropertySeeder extends Seeder
         ]);
 
         $rooms = [
-            ['name' => 'Bedroom 1', 'bed_type' => 'Queen bed', 'description' => 'A calm, sunlit bedroom with a queen bed, full-height wardrobe and en-suite bathroom.', 'features' => ['Air conditioning', 'Wardrobe', 'En-suite bathroom']],
-            ['name' => 'Bedroom 2', 'bed_type' => 'Queen bed', 'description' => 'A cosy second bedroom with a queen bed, soft lighting and its own bathroom.', 'features' => ['Air conditioning', 'Wardrobe', 'Private bathroom']],
+            ['name' => 'Apartment 1', 'bed_type' => 'Queen bed', 'description' => 'A calm, sunlit apartment with a queen bed, full-height wardrobe and en-suite bathroom.', 'features' => ['Air conditioning', 'Wardrobe', 'En-suite bathroom']],
+            ['name' => 'Apartment 2', 'bed_type' => 'Queen bed', 'description' => 'A cosy second apartment with a queen bed, soft lighting and its own bathroom.', 'features' => ['Air conditioning', 'Wardrobe', 'Private bathroom']],
         ];
 
         foreach ($rooms as $sortOrder => $room) {
@@ -64,7 +64,7 @@ class PropertySeeder extends Seeder
         $property->load('rooms');
 
         $property->images()->whereNull('room_id')->get()->each(function ($image) use ($property): void {
-            $room = $property->rooms->first(fn (Room $room): bool => $room->name === $image->caption);
+            $room = $property->rooms->first(fn (Room $room): bool => $room->name === str_replace('Bedroom', 'Apartment', (string) $image->caption));
 
             if ($room !== null) {
                 $image->update(['room_id' => $room->id]);

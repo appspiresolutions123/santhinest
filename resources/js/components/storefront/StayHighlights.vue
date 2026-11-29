@@ -20,7 +20,7 @@ import logoUrl from '@/assets/brand/santhi-nest-logo.svg';
 const locationStats = [
     {
         icon: TrainFront,
-        figure: '300 m',
+        figure: '650 m',
         label: 'from Miyapur Metro Station',
         note: 'Ideally located, a short walk away',
     },
@@ -144,7 +144,7 @@ const features = [
                         class="inline-flex items-center gap-2 rounded-full bg-clay/10 px-3 py-1 text-xs font-medium tracking-wide text-clay uppercase"
                     >
                         <Sofa class="size-3.5" />
-                        Every flat
+                        Every Apartment
                     </span>
                     <h3
                         class="mt-5 font-display text-3xl font-light text-balance"

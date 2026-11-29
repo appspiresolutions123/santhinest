@@ -562,7 +562,7 @@ const stayErrors = computed(() =>
                 </section>
 
                 <!-- House rules -->
-                <section v-if="property.houseRules.length" v-reveal>
+                <!-- <section v-if="property.houseRules.length" v-reveal>
                     <h2 class="font-display text-4xl font-light">
                         Good to know
                     </h2>
@@ -578,7 +578,7 @@ const stayErrors = computed(() =>
                             {{ rule }}
                         </li>
                     </ul>
-                </section>
+                </section> -->
             </div>
 
             <!-- Sticky request card -->

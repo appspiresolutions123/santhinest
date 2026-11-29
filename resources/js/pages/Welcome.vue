@@ -69,7 +69,7 @@ const promises = [
 const guests = [
     {
         title: 'Families',
-        text: 'Separate bedrooms, shared living space, and the freedom of a home.',
+        text: 'Separate bedrooms, shared living space, complete kitchen amenities and the freedom of a home.',
     },
     {
         title: 'Business travelers',
@@ -130,7 +130,7 @@ const steps = [
                         style="animation-delay: 150ms"
                     >
                         <MapPin class="size-3.5 text-honey" />
-                        Hafeezpet, Hyderabad
+                        Mathrusree Nagar, Miyapur, Hafeezpet, Hyderabad
                     </p>
                     <p class="mt-5 text-lg text-ivory/90">
                         Welcome to Shanthi Nest – Stay Peacefully!
@@ -236,19 +236,27 @@ const steps = [
                         <h2
                             class="font-display text-4xl leading-tight font-light sm:text-5xl"
                         >
-                            Why Stay With Us
+                            Welcome,
                         </h2>
                         <p class="mt-6 leading-relaxed text-ink-soft">
                             Step into a space that feels like your own. Our
                             two-bedroom service apartments combine modern
                             amenities, complete privacy, and a calm, relaxing
-                            atmosphere, all in the heart of Hafeezpet, Hyderabad.
-                            Whether you're traveling with family, visiting for
-                            business, or settling in for a long stay, you'll find
-                            comfort, convenience, and warm hospitality at every turn.
+                            atmosphere, all in the heart of Mathrusree Nagar,
+                            Miyapur, Hafeezpet in Hyderabad. Whether you're
+                            traveling with family, friends, visiting for
+                            business or settling in for a long stay, you'll
+                            find comfort, convenience, and warm hospitality at
+                            every turn.
                         </p>
                     </div>
                     <div class="grid gap-8 sm:grid-cols-3 lg:gap-10">
+                        <h2
+                            v-reveal
+                            class="font-display text-3xl font-light sm:col-span-3 sm:text-4xl"
+                        >
+                            Why Stay With Us
+                        </h2>
                         <div
                             v-for="(promise, index) in promises"
                             :key="promise.title"
@@ -305,10 +313,27 @@ const steps = [
                             Find your <em>nest</em>
                         </h2>
                     </div>
-                    <p class="max-w-md text-sm leading-relaxed text-ink-soft">
-                        Experience a stay that feels like home, only better.
-                        Book your apartment today.
-                    </p>
+                    <div class="max-w-md">
+                        <p class="text-sm leading-relaxed text-ink-soft">
+                            Experience a stay that feels like home. Book your
+                            apartment today.
+                        </p>
+                        <div class="mt-5 flex flex-wrap items-center gap-3">
+                            <Link
+                                v-if="featured"
+                                :href="show(featured.slug)"
+                                class="rounded-full bg-clay px-6 py-3 text-sm font-medium text-ivory transition hover:bg-clay-deep"
+                            >
+                                Book Now
+                            </Link>
+                            <a
+                                href="#contact"
+                                class="rounded-full border border-ink/20 px-6 py-3 text-sm font-medium transition hover:border-ink"
+                            >
+                                Contact Us
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div
@@ -425,7 +450,7 @@ const steps = [
                                 <span
                                     class="mt-8 inline-flex items-center gap-3 text-sm font-medium"
                                 >
-                                    View home & check dates
+                                    View Apartment & check dates
                                     <span
                                         class="grid size-10 place-items-center rounded-full bg-ink text-ivory transition duration-300 group-hover:translate-x-1 group-hover:bg-clay"
                                     >
@@ -453,12 +478,12 @@ const steps = [
             <div class="relative mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32">
                 <div v-reveal class="max-w-2xl">
                     <p class="text-xs tracking-[0.25em] text-honey uppercase">
-                        How it works
+                        Book your stay
                     </p>
                     <h2
                         class="mt-4 font-display text-4xl font-light sm:text-5xl"
                     >
-                        Three gentle steps to your stay
+                        Three Simple steps to your stay
                     </h2>
                 </div>
                 <ol class="mt-16 grid gap-6 md:grid-cols-3">
