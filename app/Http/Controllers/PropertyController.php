@@ -33,6 +33,8 @@ class PropertyController extends Controller
                 'contactPhone' => $property->contact_phone,
                 'contactEmail' => $property->contact_email,
                 'roomsCount' => $property->rooms_count,
+                'nearbyPlaces' => $property->nearby_places ?? [],
+                'heroImages' => self::heroImages($property),
                 'images' => $property->images->lazy()->map(fn (PropertyImage $image): array => $image->toPublicArray())
                     ->whereNotNull('url')->take(5)->values()->all(),
             ]);
@@ -40,6 +42,31 @@ class PropertyController extends Controller
         return Inertia::render('Welcome', [
             'properties' => $properties,
         ]);
+    }
+
+    /**
+     * Up to three photos for the landing page hero: the cover, a room and the
+     * kitchen, filled from the rest of the gallery when one is missing.
+     *
+     * @return list<array{id: int, url: string|null, caption: string|null, alt: string, roomId: int|null}>
+     */
+    private static function heroImages(Property $property): array
+    {
+        $images = $property->images->lazy()->filter(fn (PropertyImage $image): bool => $image->media->url !== null);
+
+        return collect([
+            $images->first(),
+            $images->skip(1)->first(fn (PropertyImage $image): bool => $image->room_id !== null),
+            $images->skip(1)->first(fn (PropertyImage $image): bool => str_contains(strtolower((string) $image->caption), 'kitchen')),
+        ])
+            ->lazy()
+            ->filter()
+            ->concat($images)
+            ->unique('id')
+            ->take(3)
+            ->map(fn (PropertyImage $image): array => $image->toPublicArray())
+            ->values()
+            ->all();
     }
 
     /**
@@ -69,6 +96,7 @@ class PropertyController extends Controller
                     ->values()
                     ->all(),
                 'houseRules' => $property->house_rules ?? [],
+                'nearbyPlaces' => $property->nearby_places ?? [],
                 'checkInTime' => substr($property->check_in_time, 0, 5),
                 'checkOutTime' => substr($property->check_out_time, 0, 5),
                 'checkInLabel' => self::timeLabel($property->check_in_time),

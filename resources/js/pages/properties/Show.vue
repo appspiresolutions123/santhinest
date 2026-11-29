@@ -15,9 +15,11 @@ import {
     Plus,
     ScrollText,
     Users,
+    X,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
-import ApartmentSaleEnquiry from '@/components/storefront/ApartmentSaleEnquiry.vue';
+import ApartmentPicker from '@/components/storefront/ApartmentPicker.vue';
+import NearbyPlaces from '@/components/storefront/NearbyPlaces.vue';
 import PhotoLightbox from '@/components/storefront/PhotoLightbox.vue';
 import StayCalendar from '@/components/storefront/StayCalendar.vue';
 import {
@@ -66,9 +68,6 @@ const galleryPhotos = computed(() =>
     })),
 );
 const hero = computed(() => galleryPhotos.value[0] ?? null);
-const propertyPhoto = computed(() =>
-    galleryPhotos.value.find((photo) => photo.roomId === null) ?? hero.value,
-);
 const mosaic = computed(() => galleryPhotos.value.slice(0, 5));
 const paragraphs = computed(() =>
     (props.property.description ?? '').split(/\n\s*\n/).filter(Boolean),
@@ -110,20 +109,6 @@ function isAvailable(room: StorefrontRoom): boolean {
         props.property.checkInTime,
         props.property.checkOutTime,
     );
-}
-
-function toggleRoom(room: StorefrontRoom): void {
-    if (!isAvailable(room)) {
-        return;
-    }
-
-    selectedRoomIds.value = selectedRoomIds.value.includes(room.id)
-        ? selectedRoomIds.value.filter((id) => id !== room.id)
-        : [...selectedRoomIds.value, room.id];
-}
-
-function roomPhoto(room: StorefrontRoom): PropertyPhoto | null {
-    return room.images[0] ?? propertyPhoto.value;
 }
 
 function openPhoto(photo: PropertyPhoto): void {
@@ -269,12 +254,6 @@ const stayErrors = computed(() =>
             </div>
         </section>
 
-        <ApartmentSaleEnquiry
-            v-if="property.slug === 'casa-bloom'"
-            :property-name="property.name"
-            :contact-phone="property.contactPhone"
-        />
-
         <!-- Gallery mosaic -->
         <section
             v-if="images.length > 1"
@@ -347,6 +326,10 @@ const stayErrors = computed(() =>
                             {{ paragraph }}
                         </p>
                     </div>
+                    <NearbyPlaces
+                        :places="property.nearbyPlaces"
+                        class="mt-6"
+                    />
                     <div class="mt-10 grid gap-4 sm:grid-cols-3">
                         <div class="rounded-2xl bg-linen p-5">
                             <LogIn class="size-5 text-clay" />
@@ -426,8 +409,8 @@ const stayErrors = computed(() =>
                                     >Now pick your check-out date.</template
                                 >
                                 <template v-else
-                                    >Pick your check-in date to see which rooms
-                                    are free.</template
+                                    >Pick your check-in date to see which
+                                    apartments are free.</template
                                 >
                             </p>
                         </div>
@@ -451,114 +434,24 @@ const stayErrors = computed(() =>
                         Step 2
                     </p>
                     <h2 class="mt-3 font-display text-4xl font-light">
-                        Choose your rooms
+                        Choose your apartments
                     </h2>
                     <p class="mt-2 text-sm text-ink-soft">
-                        Request one room or several. Rooms that are already held
-                        for your dates are greyed out.
+                        Tap one, or several if you are a bigger group.
                     </p>
 
-                    <div
-                        v-if="rooms.length === 0"
-                        class="mt-8 rounded-3xl border border-dashed border-ink/15 p-10 text-center text-ink-soft"
-                    >
-                        Rooms for this home are being prepared.
-                    </div>
-
-                    <div class="mt-8 grid gap-5 sm:grid-cols-2">
-                        <button
-                            v-for="room in rooms"
-                            :key="room.id"
-                            type="button"
-                            class="group relative overflow-hidden rounded-[1.6rem] border bg-white text-left transition duration-300"
-                            :class="[
-                                selectedRoomIds.includes(room.id)
-                                    ? 'border-clay shadow-[0_20px_50px_-25px_rgba(184,103,58,0.65)] ring-2 ring-clay'
-                                    : 'border-ink/8 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10',
-                                !isAvailable(room)
-                                    ? 'cursor-not-allowed opacity-55 grayscale hover:translate-y-0 hover:shadow-none'
-                                    : '',
-                            ]"
-                            :disabled="!isAvailable(room)"
-                            :aria-pressed="selectedRoomIds.includes(room.id)"
-                            @click="toggleRoom(room)"
-                        >
-                            <div
-                                class="relative aspect-[4/3] overflow-hidden bg-linen"
-                            >
-                                <img
-                                    v-if="roomPhoto(room)"
-                                    :src="roomPhoto(room)!.url"
-                                    :alt="roomPhoto(room)!.alt"
-                                    loading="lazy"
-                                    class="size-full object-cover transition duration-[1.2s] group-hover:scale-105"
-                                />
-                                <BedDouble
-                                    v-else
-                                    class="absolute inset-0 m-auto size-10 text-ink/20"
-                                />
-                                <span
-                                    class="absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-medium backdrop-blur"
-                                    :class="
-                                        !hasDates
-                                            ? 'bg-ivory/90 text-ink'
-                                            : isAvailable(room)
-                                              ? 'bg-sage text-ivory'
-                                              : 'bg-ink/80 text-ivory'
-                                    "
-                                >
-                                    {{
-                                        !hasDates
-                                            ? `Sleeps ${room.maxGuests}`
-                                            : isAvailable(room)
-                                              ? 'Available'
-                                              : 'Held for these dates'
-                                    }}
-                                </span>
-                                <span
-                                    class="absolute top-4 right-4 grid size-9 place-items-center rounded-full border-2 transition"
-                                    :class="
-                                        selectedRoomIds.includes(room.id)
-                                            ? 'scale-100 border-clay bg-clay text-ivory'
-                                            : 'scale-90 border-ivory/90 bg-ink/20 text-transparent backdrop-blur'
-                                    "
-                                >
-                                    <Check class="size-4" />
-                                </span>
-                            </div>
-                            <div class="p-6">
-                                <div
-                                    class="flex items-baseline justify-between gap-4"
-                                >
-                                    <h3 class="font-display text-2xl">
-                                        {{ room.name }}
-                                    </h3>
-                                    <span
-                                        class="shrink-0 text-xs text-ink-soft"
-                                        >{{ room.bedType }}</span
-                                    >
-                                </div>
-                                <p
-                                    v-if="room.description"
-                                    class="mt-2 text-sm leading-relaxed text-ink-soft"
-                                >
-                                    {{ room.description }}
-                                </p>
-                                <ul
-                                    v-if="room.features.length"
-                                    class="mt-4 flex flex-wrap gap-2"
-                                >
-                                    <li
-                                        v-for="feature in room.features"
-                                        :key="feature"
-                                        class="rounded-full bg-linen px-3 py-1 text-xs text-ink-soft"
-                                    >
-                                        {{ feature }}
-                                    </li>
-                                </ul>
-                            </div>
-                        </button>
-                    </div>
+                    <ApartmentPicker
+                        v-model:selected="selectedRoomIds"
+                        v-model:guests="guests"
+                        :rooms="rooms"
+                        :check-in="checkIn"
+                        :check-out="checkOut"
+                        :check-in-time="property.checkInTime"
+                        :check-out-time="property.checkOutTime"
+                        :max-guests="property.maxGuests"
+                        :is-available="isAvailable"
+                        @photo="openPhoto"
+                    />
                 </section>
 
                 <!-- House rules -->
@@ -668,33 +561,40 @@ const stayErrors = computed(() =>
                         <p
                             class="text-[0.65rem] font-semibold tracking-wider uppercase"
                         >
-                            Rooms
+                            Apartments
                         </p>
                         <div
                             v-if="selectedRooms.length"
                             class="mt-2 flex flex-wrap gap-2"
                         >
-                            <span
+                            <button
                                 v-for="room in selectedRooms"
                                 :key="room.id"
-                                class="inline-flex items-center gap-1.5 rounded-full bg-clay/10 px-3 py-1 text-xs font-medium text-clay-deep"
+                                type="button"
+                                class="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-clay/10 px-3 py-1 text-xs font-medium text-clay-deep transition hover:bg-clay/20"
+                                :aria-label="`Remove ${room.name}`"
+                                @click="
+                                    selectedRoomIds = selectedRoomIds.filter(
+                                        (id) => id !== room.id,
+                                    )
+                                "
                             >
-                                <Check class="size-3" /> {{ room.name }}
-                            </span>
+                                {{ room.name }} <X class="size-3" />
+                            </button>
                         </div>
                         <a
                             v-else
                             href="#rooms"
                             class="mt-1 block text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
                         >
-                            Choose at least one room
+                            Choose at least one apartment
                         </a>
                         <p
                             v-if="selectedRooms.length && guests > roomCapacity"
                             class="mt-2 text-xs text-clay-deep"
                         >
-                            These rooms sleep {{ roomCapacity }}. You may want
-                            to add another room.
+                            Your choice sleeps {{ roomCapacity }}. You may want
+                            to add another apartment.
                         </p>
                     </div>
 
@@ -707,7 +607,7 @@ const stayErrors = computed(() =>
                             canRequest
                                 ? 'Request to stay'
                                 : hasDates
-                                  ? 'Choose your rooms'
+                                  ? 'Choose your apartment'
                                   : 'Check availability'
                         }}
                         <ArrowRight
@@ -715,7 +615,7 @@ const stayErrors = computed(() =>
                         />
                     </button>
                     <p class="mt-4 text-center text-xs text-ink-soft">
-                        Your rooms are held once your host confirms.
+                        Your apartment is held once your host confirms.
                     </p>
                 </div>
             </aside>
@@ -736,11 +636,11 @@ const stayErrors = computed(() =>
                     </p>
                     <p class="truncate text-xs text-ink-soft">
                         {{
-                            selectedRooms.length
-                                ? selectedRooms
-                                      .map((room) => room.name)
-                                      .join(', ')
-                                : 'No rooms chosen yet'
+                            selectedRooms.length === 0
+                                ? 'No apartment chosen yet'
+                                : selectedRooms.length === 1
+                                  ? `${selectedRooms[0].name} · sleeps ${roomCapacity}`
+                                  : `${selectedRooms.length} apartments · sleeps ${roomCapacity}`
                         }}
                     </p>
                 </div>
@@ -749,7 +649,13 @@ const stayErrors = computed(() =>
                     class="shrink-0 rounded-full bg-clay px-5 py-3 text-sm font-medium text-ivory shadow-lg shadow-clay/30"
                     @click="startRequest"
                 >
-                    {{ canRequest ? 'Request' : 'Check dates' }}
+                    {{
+                        canRequest
+                            ? 'Request'
+                            : hasDates
+                              ? 'Choose'
+                              : 'Check dates'
+                    }}
                 </button>
             </div>
         </div>
@@ -777,7 +683,7 @@ const stayErrors = computed(() =>
                             >
                             <DialogDescription class="text-ivory/75">
                                 Tell us who is coming and we will confirm your
-                                rooms.
+                                stay.
                             </DialogDescription>
                         </DialogHeader>
                         <div class="mt-5 flex flex-wrap gap-2 text-xs">

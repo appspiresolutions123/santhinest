@@ -99,6 +99,7 @@ class PropertyController extends Controller
                 'bathrooms' => $property->bathrooms,
                 'amenities' => $property->amenities ?? [],
                 'houseRules' => $property->house_rules ?? [],
+                'nearbyPlaces' => $property->nearby_places ?? [],
                 'checkInTime' => substr($property->check_in_time, 0, 5),
                 'checkOutTime' => substr($property->check_out_time, 0, 5),
                 'contactPhone' => $property->contact_phone,

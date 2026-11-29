@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Plus, Trash2 } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import PropertyController from '@/actions/App/Http/Controllers/Admin/PropertyController';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,24 @@ const route = computed(() =>
         ? PropertyController.update.form(props.property.slug)
         : PropertyController.store.form(),
 );
+
+let nextPlaceKey = 0;
+const places = ref(
+    props.property.nearbyPlaces.map((place) => ({
+        key: nextPlaceKey++,
+        name: place.name,
+        distance: place.distance ?? '',
+    })),
+);
+
+function addPlace(): void {
+    places.value.push({ key: nextPlaceKey++, name: '', distance: '' });
+}
+
+function removePlace(key: number): void {
+    places.value = places.value.filter((place) => place.key !== key);
+}
+
 const textareaClass =
     'w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30';
 </script>
@@ -272,6 +291,68 @@ const textareaClass =
                         Used for the area map on the property page.
                     </p>
                 </div>
+            </section>
+
+            <section class="grid gap-5 rounded-2xl border bg-card p-5 md:p-6">
+                <div>
+                    <h2 class="font-medium">Nearby places</h2>
+                    <p class="mt-1 text-sm text-muted-foreground">
+                        Churches, temples, malls, hospitals and other places
+                        close by, with how far they are. Shown as a small line
+                        on the website.
+                    </p>
+                </div>
+                <div
+                    v-for="(place, index) in places"
+                    :key="place.key"
+                    class="flex items-start gap-3"
+                >
+                    <div class="grid min-w-0 flex-1 gap-2">
+                        <Input
+                            v-model="place.name"
+                            :name="`nearby_places[${index}][name]`"
+                            :aria-label="`Place ${index + 1} name`"
+                            placeholder="Calvary Church"
+                            maxlength="100"
+                            required
+                        />
+                        <InputError
+                            :message="errors[`nearby_places.${index}.name`]"
+                        />
+                    </div>
+                    <div class="grid w-28 gap-2 sm:w-40">
+                        <Input
+                            v-model="place.distance"
+                            :name="`nearby_places[${index}][distance]`"
+                            :aria-label="`Place ${index + 1} distance`"
+                            placeholder="200 m"
+                            maxlength="30"
+                        />
+                        <InputError
+                            :message="errors[`nearby_places.${index}.distance`]"
+                        />
+                    </div>
+                    <Button
+                        v-if="!readonly"
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        :aria-label="`Remove place ${index + 1}`"
+                        @click="removePlace(place.key)"
+                    >
+                        <Trash2 />
+                    </Button>
+                </div>
+                <InputError :message="errors.nearby_places" />
+                <Button
+                    v-if="!readonly && places.length < 20"
+                    type="button"
+                    variant="outline"
+                    class="justify-self-start"
+                    @click="addPlace"
+                >
+                    <Plus /> Add place
+                </Button>
             </section>
 
             <section class="grid gap-5 rounded-2xl border bg-card p-5 md:p-6">

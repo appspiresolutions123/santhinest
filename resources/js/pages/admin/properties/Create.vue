@@ -34,6 +34,7 @@ const blank = {
     bathrooms: 2,
     amenities: ['wifi'],
     houseRules: [],
+    nearbyPlaces: [],
     checkInTime: '14:00',
     checkOutTime: '11:00',
     contactPhone: null,

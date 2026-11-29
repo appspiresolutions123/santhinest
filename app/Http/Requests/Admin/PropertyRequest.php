@@ -12,7 +12,8 @@ class PropertyRequest extends FormRequest
 {
     /**
      * Normalise the form: slug from the name, the publish switch to a
-     * boolean and the house rules textarea (one per line) to a list.
+     * boolean, the house rules textarea (one per line) to a list and
+     * nearby places without their blank rows.
      */
     protected function prepareForValidation(): void
     {
@@ -25,6 +26,10 @@ class PropertyRequest extends FormRequest
             'house_rules' => is_string($houseRules)
                 ? collect(preg_split('/\r\n|\r|\n/', $houseRules) ?: [])->map(fn (string $line): string => trim($line))->filter()->values()->all()
                 : (array) $houseRules,
+            'nearby_places' => collect((array) $this->input('nearby_places', []))
+                ->reject(fn (mixed $place): bool => is_array($place) && blank($place['name'] ?? null) && blank($place['distance'] ?? null))
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -58,11 +63,28 @@ class PropertyRequest extends FormRequest
             'amenities.*' => ['string', Rule::in(array_keys(Property::AMENITIES))],
             'house_rules' => ['array', 'max:30'],
             'house_rules.*' => ['string', 'max:255'],
+            'nearby_places' => ['array', 'max:20'],
+            'nearby_places.*' => ['array:name,distance'],
+            'nearby_places.*.name' => ['required', 'string', 'max:100'],
+            'nearby_places.*.distance' => ['nullable', 'string', 'max:30'],
             'check_in_time' => ['required', 'date_format:H:i'],
             'check_out_time' => ['required', 'date_format:H:i'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
             'contact_email' => ['nullable', 'email', 'max:255'],
             'is_published' => ['boolean'],
+        ];
+    }
+
+    /**
+     * Friendlier names for the nearby place rows in error messages.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'nearby_places.*.name' => 'place name',
+            'nearby_places.*.distance' => 'distance',
         ];
     }
 }

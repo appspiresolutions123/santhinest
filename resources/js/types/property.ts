@@ -6,6 +6,12 @@ export type PropertyPhoto = {
     roomId: number | null;
 };
 
+/** Distance is free text such as "200 m". */
+export type NearbyPlace = {
+    name: string;
+    distance: string | null;
+};
+
 export type PropertySummary = {
     id: number;
     name: string;
@@ -27,6 +33,8 @@ export type PropertyCard = PropertySummary & {
     contactPhone: string | null;
     contactEmail: string | null;
     roomsCount: number;
+    nearbyPlaces: NearbyPlace[];
+    heroImages: PropertyPhoto[];
     images: PropertyPhoto[];
 };
 
@@ -42,6 +50,7 @@ export type PropertyDetails = PropertySummary & {
     longitude: number | null;
     amenities: Amenity[];
     houseRules: string[];
+    nearbyPlaces: NearbyPlace[];
     checkInTime: string;
     checkOutTime: string;
     checkInLabel: string;
@@ -119,6 +128,7 @@ export type PropertyFormValues = {
     bathrooms: number;
     amenities: string[];
     houseRules: string[];
+    nearbyPlaces: NearbyPlace[];
     checkInTime: string;
     checkOutTime: string;
     contactPhone: string | null;

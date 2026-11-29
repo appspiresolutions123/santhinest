@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import {
-    ArrowDown,
     ArrowRight,
     BedDouble,
     CalendarHeart,
@@ -13,7 +12,6 @@ import {
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
-import ApartmentSaleEnquiry from '@/components/storefront/ApartmentSaleEnquiry.vue';
 import StayHighlights from '@/components/storefront/StayHighlights.vue';
 import { show } from '@/routes/properties';
 import type { PropertyCard } from '@/types';
@@ -23,10 +21,7 @@ const props = defineProps<{
 }>();
 
 const featured = computed(() => props.properties[0] ?? null);
-const saleProperty = computed(() =>
-    props.properties.find((property) => property.slug === 'casa-bloom'),
-);
-const heroImage = computed(() => featured.value?.images[0] ?? null);
+const heroImages = computed(() => featured.value?.heroImages ?? []);
 const photoBand = computed(() =>
     props.properties.flatMap((property) =>
         property.images.map((image) => ({ ...image, property })),
@@ -104,29 +99,24 @@ const steps = [
     <Head title="Your Home Away From Home in Hyderabad" />
     <div>
         <!-- Hero -->
-        <section
-            class="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-ink"
-        >
-            <img
-                v-if="heroImage"
-                :src="heroImage.url"
-                :alt="heroImage.alt"
-                class="sn-settle absolute inset-0 -z-10 size-full object-cover"
-                fetchpriority="high"
+        <section class="relative isolate overflow-hidden bg-ink">
+            <div
+                class="sn-grain pointer-events-none absolute inset-0 -z-10 opacity-[0.07]"
             />
             <div
-                class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,transparent_20%,rgba(29,26,22,0.55)_75%)]"
-            />
-            <div
-                class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/35 to-transparent"
+                class="pointer-events-none absolute -top-40 -right-40 -z-10 size-[40rem] rounded-full bg-honey/15 blur-3xl"
             />
 
             <div
-                class="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pt-32 pb-16 sm:px-8 md:pb-24 lg:grid-cols-[1fr_auto]"
+                class="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 pt-28 pb-16 sm:px-8 lg:min-h-[100svh] lg:pb-20"
+                :class="{
+                    'lg:grid-cols-[1.05fr_1fr] lg:gap-14':
+                        featured && heroImages.length,
+                }"
             >
-                <div class="max-w-3xl text-ivory">
+                <div class="min-w-0 text-ivory">
                     <p
-                        class="sn-rise inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 px-4 py-1.5 text-xs tracking-[0.18em] uppercase backdrop-blur-md"
+                        class="sn-rise inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 px-4 py-1.5 text-[0.7rem] tracking-[0.14em] uppercase"
                         style="animation-delay: 150ms"
                     >
                         <MapPin class="size-3.5 text-honey" />
@@ -136,7 +126,7 @@ const steps = [
                         Welcome to Shanthi Nest – Stay Peacefully!
                     </p>
                     <h1
-                        class="sn-rise mt-6 font-display text-[clamp(3rem,8vw,6.75rem)] leading-[0.95] font-light tracking-tight text-balance"
+                        class="sn-rise mt-6 font-display text-[clamp(2.75rem,5.4vw,5.25rem)] leading-[0.98] font-light tracking-tight text-balance"
                         style="animation-delay: 300ms"
                     >
                         Your Home Away From Home
@@ -150,19 +140,12 @@ const steps = [
                         of home and the convenience of a premium stay.
                     </p>
                     <div
-                        class="sn-rise mt-9 flex flex-wrap items-center gap-4"
+                        class="sn-rise mt-9 flex flex-wrap items-center gap-x-2 gap-y-3"
                         style="animation-delay: 600ms"
                     >
                         <a
-                            v-if="saleProperty"
-                            href="#apartment-enquiry"
-                            class="rounded-full bg-honey px-6 py-3 text-sm font-medium text-ink transition hover:bg-ivory"
-                        >
-                            Enquire about 2 BHK apartments for sale
-                        </a>
-                        <a
                             href="#homes"
-                            class="group inline-flex items-center gap-3 rounded-full bg-ivory py-2 pr-2 pl-6 text-sm font-medium text-ink shadow-2xl shadow-black/30 transition hover:bg-white"
+                            class="group inline-flex items-center gap-3 rounded-full bg-honey py-2 pr-2 pl-6 text-sm font-medium text-ink shadow-2xl shadow-black/30 transition hover:bg-ivory"
                         >
                             Book Now
                             <span
@@ -173,7 +156,7 @@ const steps = [
                         </a>
                         <a
                             href="#contact"
-                            class="rounded-full px-5 py-3 text-sm text-ivory/85 transition hover:text-ivory"
+                            class="rounded-full px-3 py-3 text-sm whitespace-nowrap text-ivory/85 transition hover:text-ivory"
                         >
                             Contact Us
                         </a>
@@ -181,53 +164,56 @@ const steps = [
                 </div>
 
                 <Link
-                    v-if="featured"
+                    v-if="featured && heroImages.length"
                     :href="show(featured.slug)"
-                    class="sn-rise group hidden w-72 overflow-hidden rounded-3xl border border-ivory/20 bg-ivory/10 p-3 text-ivory shadow-2xl backdrop-blur-xl transition hover:bg-ivory/15 lg:block"
-                    style="animation-delay: 800ms"
+                    class="sn-rise group block min-w-0 text-ivory"
+                    style="animation-delay: 450ms"
                 >
-                    <div class="overflow-hidden rounded-2xl">
-                        <img
-                            v-if="featured.images[1]"
-                            :src="featured.images[1].url"
-                            :alt="featured.images[1].alt"
-                            class="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105"
-                        />
-                    </div>
-                    <div class="px-2 pt-4 pb-2">
-                        <p
-                            class="text-[0.7rem] tracking-[0.2em] text-honey uppercase"
+                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                        <figure
+                            v-for="(image, index) in heroImages"
+                            :key="image.id"
+                            class="relative overflow-hidden rounded-3xl shadow-2xl ring-1 shadow-black/40 ring-ivory/15"
+                            :class="
+                                index === 0 ||
+                                (index === 1 && heroImages.length === 2)
+                                    ? 'col-span-2 aspect-[16/9]'
+                                    : 'aspect-square lg:aspect-[6/5]'
+                            "
                         >
-                            Featured home
-                        </p>
-                        <p class="mt-1 font-display text-2xl">
-                            {{ featured.name }}
-                        </p>
-                        <p class="mt-1 text-xs text-ivory/70">
-                            {{ featured.bedrooms }} bedrooms ·
-                            {{ featured.bathrooms }} baths · up to
-                            {{ featured.maxGuests }} guests
-                        </p>
+                            <img
+                                :src="image.url"
+                                :alt="image.alt"
+                                class="sn-settle size-full object-cover"
+                                :class="{ 'object-[50%_65%]': index > 0 }"
+                                :fetchpriority="index === 0 ? 'high' : 'auto'"
+                            />
+                        </figure>
+                    </div>
+                    <div
+                        class="mt-5 flex items-center justify-between gap-4 px-1"
+                    >
+                        <div>
+                            <p class="font-display text-2xl">
+                                {{ featured.name }}
+                            </p>
+                            <p class="mt-1 text-sm text-ivory/70">
+                                {{ featured.bedrooms }} bedrooms ·
+                                {{ featured.bathrooms }} baths · up to
+                                {{ featured.maxGuests }} guests
+                            </p>
+                        </div>
+                        <span
+                            class="grid size-11 shrink-0 place-items-center rounded-full border border-ivory/25 transition group-hover:border-honey group-hover:bg-honey group-hover:text-ink"
+                        >
+                            <ArrowRight class="size-4" />
+                        </span>
                     </div>
                 </Link>
             </div>
-
-            <a
-                href="#highlights"
-                class="sn-float absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-ivory/60 transition hover:text-ivory md:block"
-                aria-label="Scroll down"
-            >
-                <ArrowDown class="size-5" />
-            </a>
         </section>
 
-        <ApartmentSaleEnquiry
-            v-if="saleProperty"
-            :property-name="saleProperty.name"
-            :contact-phone="saleProperty.contactPhone"
-        />
-
-        <StayHighlights />
+        <StayHighlights :nearby-places="featured?.nearbyPlaces ?? []" />
 
         <section id="promise" class="relative bg-ivory">
             <div class="mx-auto max-w-7xl px-5 py-24 sm:px-8 md:py-32">

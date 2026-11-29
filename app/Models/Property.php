@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property int $bathrooms
  * @property list<string>|null $amenities
  * @property list<string>|null $house_rules
+ * @property list<array{name: string, distance: string|null}>|null $nearby_places
  * @property string $check_in_time
  * @property string $check_out_time
  * @property string|null $contact_phone
@@ -43,7 +44,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'name', 'slug', 'tagline', 'description', 'property_type', 'address', 'city', 'state', 'country',
-    'latitude', 'longitude', 'max_guests', 'bedrooms', 'beds', 'bathrooms', 'amenities', 'house_rules',
+    'latitude', 'longitude', 'max_guests', 'bedrooms', 'beds', 'bathrooms', 'amenities', 'house_rules', 'nearby_places',
     'check_in_time', 'check_out_time', 'contact_phone', 'contact_email', 'is_published', 'sort_order',
 ])]
 class Property extends Model
@@ -159,6 +160,7 @@ class Property extends Model
         return [
             'amenities' => 'array',
             'house_rules' => 'array',
+            'nearby_places' => 'array',
             'is_published' => 'boolean',
             'max_guests' => 'integer',
             'bedrooms' => 'integer',

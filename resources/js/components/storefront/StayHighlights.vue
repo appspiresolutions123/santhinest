@@ -15,6 +15,15 @@ import {
     UtensilsCrossed,
 } from '@lucide/vue';
 import logoUrl from '@/assets/brand/santhi-nest-logo.svg';
+import hitecCityUrl from '@/assets/images/locations/hitec-city.webp';
+import kphbUrl from '@/assets/images/locations/kphb.webp';
+import metroUrl from '@/assets/images/locations/metro.webp';
+import NearbyPlaces from '@/components/storefront/NearbyPlaces.vue';
+import type { NearbyPlace } from '@/types';
+
+defineProps<{
+    nearbyPlaces: NearbyPlace[];
+}>();
 
 /** Distances that make the location stand out, shown as large figures. */
 const locationStats = [
@@ -23,18 +32,27 @@ const locationStats = [
         figure: '650 m',
         label: 'from Miyapur Metro Station',
         note: 'Ideally located, a short walk away',
+        image: metroUrl,
+        alt: 'Hyderabad Metro train at a station platform',
+        position: 'object-center',
     },
     {
         icon: MapPin,
         figure: 'Close',
-        label: 'to KPHB',
+        label: 'to Shopping Mall',
         note: 'Shopping, food and daily needs nearby',
+        image: kphbUrl,
+        alt: 'Shopping streets',
+        position: 'object-center',
     },
     {
         icon: Building2,
         figure: '4–5 km',
         label: 'to HITEC City',
         note: 'An easy commute to the tech hub',
+        image: hitecCityUrl,
+        alt: 'Cyber Towers in HITEC City, Hyderabad',
+        position: 'object-[50%_30%]',
     },
 ];
 
@@ -113,11 +131,21 @@ const features = [
                     v-for="(stat, index) in locationStats"
                     :key="stat.label"
                     v-reveal="index * 120"
-                    class="group relative overflow-hidden rounded-[1.75rem] bg-ink p-8 text-ivory shadow-[0_30px_70px_-40px_rgba(29,26,22,0.7)]"
+                    class="group relative isolate flex min-h-96 flex-col overflow-hidden rounded-[1.75rem] bg-ink p-8 text-ivory shadow-[0_30px_70px_-40px_rgba(29,26,22,0.7)] lg:min-h-[27rem]"
                 >
-                    <component
-                        :is="stat.icon"
-                        class="absolute -right-4 -bottom-4 size-32 text-ivory/[0.06] transition-transform duration-700 group-hover:scale-110"
+                    <img
+                        :src="stat.image"
+                        :alt="stat.alt"
+                        :class="stat.position"
+                        class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        width="1100"
+                        height="825"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                    <!-- Dark only behind the text, so the photo stays clear. -->
+                    <div
+                        class="absolute inset-0 -z-10 bg-linear-to-t from-ink from-8% via-ink/80 via-40% to-transparent to-72%"
                     />
                     <span
                         class="grid size-11 place-items-center rounded-2xl bg-honey text-ink"
@@ -125,14 +153,35 @@ const features = [
                         <component :is="stat.icon" class="size-5" />
                     </span>
                     <p
-                        class="mt-8 font-display text-5xl leading-none font-light text-honey"
+                        class="mt-auto pt-8 font-display text-5xl leading-none font-light text-honey"
                     >
                         {{ stat.figure }}
                     </p>
                     <p class="mt-3 font-display text-xl">{{ stat.label }}</p>
-                    <p class="mt-2 text-sm text-ivory/60">{{ stat.note }}</p>
+                    <p class="mt-2 text-sm text-ivory/85">{{ stat.note }}</p>
                 </li>
             </ul>
+
+            <NearbyPlaces :places="nearbyPlaces" class="mt-5 px-2" />
+
+            <!-- CC BY-SA 4.0 requires this credit to stay visible. -->
+            <p class="mt-3 px-2 text-xs text-ink-soft">
+                KPHB photo by
+                <a
+                    href="https://commons.wikimedia.org/wiki/File:KPHB_Colony,_Hyderabad.jpg"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline underline-offset-2"
+                    >Me haridas</a
+                >,
+                <a
+                    href="https://creativecommons.org/licenses/by-sa/4.0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline underline-offset-2"
+                    >CC BY-SA 4.0</a
+                >, cropped and brightened.
+            </p>
 
             <!-- Apartment & community -->
             <div class="mt-5 grid gap-5 lg:grid-cols-[1.4fr_1fr]">

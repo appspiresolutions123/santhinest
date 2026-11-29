@@ -35,6 +35,7 @@ class PropertySeeder extends Seeder
             'bedrooms' => 2,
             'beds' => 2,
             'bathrooms' => 2,
+            'nearby_places' => [['name' => 'Calvary Church', 'distance' => '200 m']],
             'amenities' => [
                 'wifi', 'kitchen', 'air_conditioning', 'tv', 'washing_machine', 'fridge',
                 'hot_water', 'self_check_in', 'building_staff', 'essentials', 'security_cameras',
