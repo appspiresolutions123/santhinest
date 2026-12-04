@@ -26,6 +26,17 @@ export type PropertySummary = {
     bathrooms: number;
 };
 
+export type PropertyVideo = {
+    url: string;
+    mimeType: string | null;
+};
+
+export type AdminVideo = Omit<PropertyVideo, 'url'> & {
+    url: string | null;
+    fileName: string;
+    size: number;
+};
+
 export type PropertyCard = PropertySummary & {
     address: string | null;
     latitude: number | null;
@@ -35,6 +46,7 @@ export type PropertyCard = PropertySummary & {
     roomsCount: number;
     nearbyPlaces: NearbyPlace[];
     heroImages: PropertyPhoto[];
+    video: PropertyVideo | null;
     images: PropertyPhoto[];
 };
 

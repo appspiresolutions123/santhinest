@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PropertyController as AdminPropertyController;
 use App\Http\Controllers\Admin\PropertyImageController;
+use App\Http\Controllers\Admin\PropertyVideoController;
 use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\RoomHoldController;
 use App\Http\Controllers\Admin\StayRequestController as AdminStayRequestController;
@@ -33,6 +34,8 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
         Route::put('properties/{property}/images/order', [PropertyImageController::class, 'reorder'])->name('property-images.reorder');
         Route::patch('property-images/{image}', [PropertyImageController::class, 'update'])->name('property-images.update');
         Route::delete('property-images/{image}', [PropertyImageController::class, 'destroy'])->name('property-images.destroy');
+        Route::post('properties/{property}/video', [PropertyVideoController::class, 'store'])->name('property-video.store');
+        Route::delete('properties/{property}/video', [PropertyVideoController::class, 'destroy'])->name('property-video.destroy');
     });
 
     Route::middleware('can:manage rooms')->group(function () {

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -33,6 +34,8 @@ use Illuminate\Support\Carbon;
  * @property list<string>|null $amenities
  * @property list<string>|null $house_rules
  * @property list<array{name: string, distance: string|null}>|null $nearby_places
+ * @property int|null $video_media_id
+ * @property-read Media|null $video
  * @property string $check_in_time
  * @property string $check_out_time
  * @property string|null $contact_phone
@@ -103,6 +106,16 @@ class Property extends Model
     public function images(): HasMany
     {
         return $this->hasMany(PropertyImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * The video shown on the landing page, if any.
+     *
+     * @return BelongsTo<Media, $this>
+     */
+    public function video(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'video_media_id');
     }
 
     /**

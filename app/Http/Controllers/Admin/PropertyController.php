@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PropertyRequest;
 use App\Http\Requests\Admin\StorePropertyImagesRequest;
+use App\Http\Requests\Admin\StorePropertyVideoRequest;
 use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Models\Room;
@@ -75,7 +76,7 @@ class PropertyController extends Controller
      */
     public function edit(Request $request, Property $property): Response
     {
-        $property->load(['images.media', 'rooms']);
+        $property->load(['images.media', 'rooms', 'video']);
         $user = $request->user();
 
         return Inertia::render('admin/properties/Edit', [
@@ -119,6 +120,13 @@ class PropertyController extends Controller
                 'features' => $room->features ?? [],
                 'isActive' => $room->is_active,
             ])->all(),
+            'video' => $property->video === null ? null : [
+                'url' => $property->video->url,
+                'mimeType' => $property->video->mime_type,
+                'fileName' => $property->video->original_name,
+                'size' => $property->video->size,
+            ],
+            'maxVideoKilobytes' => StorePropertyVideoRequest::maxKilobytes(),
             'maxKilobytes' => StorePropertyImagesRequest::MAX_KILOBYTES,
             'maxFiles' => StorePropertyImagesRequest::MAX_FILES,
             'can' => [
@@ -147,10 +155,14 @@ class PropertyController extends Controller
      */
     public function destroy(Property $property): RedirectResponse
     {
+        $video = $property->video;
+
         DB::transaction(function () use ($property): void {
             $property->images()->get()->each->delete();
             $property->delete();
         });
+
+        $video?->deleteWithFile();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name deleted.', ['name' => $property->name])]);
 

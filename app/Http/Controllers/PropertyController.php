@@ -20,7 +20,7 @@ class PropertyController extends Controller
     {
         $properties = Property::query()
             ->published()
-            ->with(['images.media'])
+            ->with(['images.media', 'video'])
             ->withCount(['rooms' => fn ($query) => $query->where('is_active', true)])
             ->orderBy('sort_order')
             ->orderBy('id')
@@ -35,6 +35,10 @@ class PropertyController extends Controller
                 'roomsCount' => $property->rooms_count,
                 'nearbyPlaces' => $property->nearby_places ?? [],
                 'heroImages' => self::heroImages($property),
+                'video' => $property->video?->url === null ? null : [
+                    'url' => $property->video->url,
+                    'mimeType' => $property->video->mime_type,
+                ],
                 'images' => $property->images->lazy()->map(fn (PropertyImage $image): array => $image->toPublicArray())
                     ->whereNotNull('url')->take(5)->values()->all(),
             ]);

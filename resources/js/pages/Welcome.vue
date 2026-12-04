@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import StayHighlights from '@/components/storefront/StayHighlights.vue';
+import VideoShowcase from '@/components/storefront/VideoShowcase.vue';
 import { show } from '@/routes/properties';
 import type { PropertyCard } from '@/types';
 
@@ -22,6 +23,9 @@ const props = defineProps<{
 
 const featured = computed(() => props.properties[0] ?? null);
 const heroImages = computed(() => featured.value?.heroImages ?? []);
+const showcase = computed(() =>
+    props.properties.find((property) => property.video !== null),
+);
 const photoBand = computed(() =>
     props.properties.flatMap((property) =>
         property.images.map((image) => ({ ...image, property })),
@@ -213,6 +217,12 @@ const steps = [
             </div>
         </section>
 
+        <VideoShowcase
+            v-if="showcase?.video"
+            :property="showcase"
+            :video="showcase.video"
+        />
+
         <StayHighlights :nearby-places="featured?.nearbyPlaces ?? []" />
 
         <section id="promise" class="relative bg-ivory">
@@ -231,9 +241,9 @@ const steps = [
                             atmosphere, all in the heart of Mathrusree Nagar,
                             Miyapur, Hafeezpet in Hyderabad. Whether you're
                             traveling with family, friends, visiting for
-                            business or settling in for a long stay, you'll
-                            find comfort, convenience, and warm hospitality at
-                            every turn.
+                            business or settling in for a long stay, you'll find
+                            comfort, convenience, and warm hospitality at every
+                            turn.
                         </p>
                     </div>
                     <div class="grid gap-8 sm:grid-cols-3 lg:gap-10">
@@ -270,8 +280,12 @@ const steps = [
                     </h2>
                     <ul class="mt-6 grid gap-6 sm:grid-cols-3">
                         <li v-for="guest in guests" :key="guest.title">
-                            <h3 class="font-display text-xl">{{ guest.title }}</h3>
-                            <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+                            <h3 class="font-display text-xl">
+                                {{ guest.title }}
+                            </h3>
+                            <p
+                                class="mt-2 text-sm leading-relaxed text-ink-soft"
+                            >
                                 {{ guest.text }}
                             </p>
                         </li>

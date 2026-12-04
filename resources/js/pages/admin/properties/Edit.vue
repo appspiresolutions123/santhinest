@@ -5,6 +5,7 @@ import { setLayoutProps } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import PropertyForm from '@/components/admin/PropertyForm.vue';
 import PropertyGallery from '@/components/admin/PropertyGallery.vue';
+import PropertyVideoManager from '@/components/admin/PropertyVideoManager.vue';
 import RoomsManager from '@/components/admin/RoomsManager.vue';
 import { Button } from '@/components/ui/button';
 import { edit, index } from '@/routes/admin/properties';
@@ -12,6 +13,7 @@ import { show } from '@/routes/properties';
 import type {
     AdminPhoto,
     AdminRoom,
+    AdminVideo,
     Amenity,
     PropertyFormValues,
 } from '@/types';
@@ -20,6 +22,8 @@ const props = defineProps<{
     property: PropertyFormValues & { id: number; slug: string };
     images: AdminPhoto[];
     rooms: AdminRoom[];
+    video: AdminVideo | null;
+    maxVideoKilobytes: number;
     amenityOptions: Amenity[];
     maxKilobytes: number;
     maxFiles: number;
@@ -38,7 +42,7 @@ setLayoutProps({
     ],
 });
 
-const tab = ref<'details' | 'photos' | 'rooms'>('details');
+const tab = ref<'details' | 'photos' | 'video' | 'rooms'>('details');
 </script>
 
 <template>
@@ -68,17 +72,18 @@ const tab = ref<'details' | 'photos' | 'rooms'>('details');
         </div>
 
         <nav
-            class="flex gap-1 rounded-full border bg-card p-1 text-sm sm:w-fit"
+            class="flex [scrollbar-width:none] gap-1 overflow-x-auto rounded-full border bg-card p-1 text-sm sm:w-fit"
         >
             <button
                 v-for="item in [
                     { value: 'details', label: 'Details' },
                     { value: 'photos', label: `Photos (${images.length})` },
+                    { value: 'video', label: video ? 'Video (1)' : 'Video' },
                     { value: 'rooms', label: `Rooms (${rooms.length})` },
                 ] as const"
                 :key="item.value"
                 type="button"
-                class="flex-1 rounded-full px-4 py-2 transition sm:flex-none"
+                class="flex-1 rounded-full px-3 py-2 whitespace-nowrap transition sm:flex-none sm:px-4"
                 :class="
                     tab === item.value
                         ? 'bg-foreground text-background'
@@ -97,6 +102,13 @@ const tab = ref<'details' | 'photos' | 'rooms'>('details');
             :rooms="rooms"
             :max-kilobytes="maxKilobytes"
             :max-files="maxFiles"
+            :can-manage="can.manageImages"
+        />
+        <PropertyVideoManager
+            v-show="tab === 'video'"
+            :property-slug="property.slug"
+            :video="video"
+            :max-kilobytes="maxVideoKilobytes"
             :can-manage="can.manageImages"
         />
         <RoomsManager

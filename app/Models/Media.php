@@ -48,7 +48,7 @@ class Media extends Model
     }
 
     /**
-     * Store an uploaded image under images/{folder} and record it.
+     * Store an uploaded image or video under images/{folder} and record it.
      *
      * @throws ValidationException when the disk refuses the file
      */
@@ -76,7 +76,7 @@ class Media extends Model
         }
 
         if ($path === false) {
-            throw ValidationException::withMessages([$errorKey => __('The image could not be uploaded. Please try again.')]);
+            throw ValidationException::withMessages([$errorKey => __('The file could not be uploaded. Please try again.')]);
         }
 
         return self::query()->create([
