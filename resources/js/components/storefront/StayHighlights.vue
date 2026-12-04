@@ -29,7 +29,7 @@ defineProps<{
 const locationStats = [
     {
         icon: TrainFront,
-        figure: '650 m',
+        figure: '600 m',
         label: 'from Miyapur Metro Station',
         note: 'Ideally located, a short walk away',
         image: metroUrl,
@@ -80,7 +80,7 @@ const features = [
     {
         icon: Car,
         title: 'Assured car parking',
-        text: 'A guaranteed parking spot close to the building for every resident.',
+        text: 'Closed Parking Spot to every resident',
     },
 ];
 </script>
